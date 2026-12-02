@@ -72,7 +72,8 @@ async def run_case(ctx, case_id: str, alert_id: int, decision: str | None = None
                              "hallucinated_entities": state.get("hallucinated_entities", []),
                              "guidance_only": state.get("guidance_only", []),
                              "no_case_fact": state.get("no_case_fact", []),
-                             "unsupported": state.get("unsupported", [])}),
+                             "unsupported": state.get("unsupported", []),
+                             "too_long": state.get("too_long", [])}),
                  case_id))
 
 

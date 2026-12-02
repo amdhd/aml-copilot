@@ -246,3 +246,46 @@ def test_model_internals_beside_a_case_fact_verify():
     result = verify(sentence("The alerted transfer is linked to an earlier one.",
                              "alert:7", "txn:3", "gnn:3"))
     assert result["verified"] is True
+
+
+# --- length limits: a verification failure, not a schema crash ------------------
+
+def test_a_sentence_over_300_characters_fails_and_is_named():
+    state = {"evidence": bundle(("14766-805C42580", "1299-8010F8CE0")),
+             "narrative": [sentence("Fine.", "txn:0"),
+                           sentence("x" * 301, "txn:0")]}
+    result = verify_citations(state)
+    assert result["verified"] is False
+    assert result["too_long"] == [{"sentence": 1, "chars": 301}]
+
+
+def test_a_sentence_of_exactly_300_characters_verifies():
+    state = {"evidence": bundle(("14766-805C42580", "1299-8010F8CE0")),
+             "narrative": [sentence("x" * 300, "txn:0")]}
+    assert verify_citations(state)["too_long"] == []
+
+
+def test_a_ninth_sentence_fails():
+    state = {"evidence": bundle(("14766-805C42580", "1299-8010F8CE0")),
+             "narrative": [sentence("Fine.", "txn:0")] * 9}
+    result = verify_citations(state)
+    assert result["verified"] is False
+    assert result["too_long"] == [{"sentences": 9}]
+
+
+def test_every_failure_list_survives_the_graph_state():
+    """LangGraph drops returned keys the state does not declare. guidance_only,
+    no_case_fact and unsupported were dropped that way, so an escalated case's
+    record never said why it failed."""
+    from langgraph.graph import END, START, StateGraph
+
+    from agent.state import CaseState
+
+    state = {"evidence": bundle(("14766-805C42580", "1299-8010F8CE0")),
+             "narrative": [sentence("Fine.", "txn:0")]}
+    keys = set(verify_citations(state))
+    graph = StateGraph(CaseState)
+    graph.add_node("verify", lambda s: {k: ["x"] for k in keys})
+    graph.add_edge(START, "verify")
+    graph.add_edge("verify", END)
+    assert keys <= set(graph.compile().invoke({"case_id": "c"}))

@@ -521,6 +521,24 @@ in Bitcoin (5 of 57,019 alerts). TBML indicators needed nothing: they reach the
 top 4 only for `trade_based`. Similarity found wording that fit; scope is a rule,
 so it is a `WHERE`, not a prompt.
 
+#### Length limits moved from the schema to the verifier
+
+The 300-char sentence cap and 8-sentence cap sat in the pydantic schema, so an
+over-length draft failed validation twice and crashed the case:
+5077306's stored case is that error, and the analyst got nothing. Both are now
+verifier checks (`too_long`). A long draft redrafts once and then reaches the
+analyst flagged, the path every other failure takes. The prompt now states the
+8-sentence limit, which it never did; every narrative in the 2026-09-30 run used
+exactly 8.
+
+**Found doing it: LangGraph drops undeclared state keys.** `guidance_only`,
+`no_case_fact` and `unsupported` were returned by the verifier but not declared
+in `CaseState`, so they never reached the case record or the eval. `verified` was
+computed from them inside the node, so the gate and the README's zeros held — no
+eval case escalated, and a final verified draft has every list empty by
+construction. What was lost was the reason on an escalated case. Declared now,
+with a test that every key the verifier returns survives the graph.
+
 #### The evidence bundle is investigation time (2026-12-02)
 
 Week 6 left the bundle with two rules: `txn:` facts prior-only, `gnn:` facts

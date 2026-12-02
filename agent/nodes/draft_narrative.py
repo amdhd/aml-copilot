@@ -40,6 +40,9 @@ movement of value between parties.
 - One claim per sentence, and keep every sentence under 300 characters. A sentence \
 joining two claims with "and" or a semicolon is two sentences: split it and cite \
 each half. A sentence over the limit fails the whole draft.
+- Write at most 8 sentences. If the pattern needs more, keep the ones that say \
+what happened and why it is suspicious, and drop restatements. A ninth sentence \
+fails the whole draft.
 
 Return JSON: {"sentences": [{"text": "...", "evidence_ids": ["..."]}, ...]}"""
 
