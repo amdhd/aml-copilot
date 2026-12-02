@@ -42,7 +42,7 @@ test:
 	$(UV) run pytest
 
 eval:
-	$(UV) run python -m eval.run_evals
+	$(UV) run python -m eval.run_evals $(if $(RUNS),--runs $(RUNS))
 
 tensorboard:
 	$(UV) run tensorboard --logdir runs --port 6006
