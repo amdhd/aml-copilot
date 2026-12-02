@@ -37,6 +37,14 @@ neighbourhood the model attended to:
 rather than by copying the dataset's per-transaction `Is Laundering` column (two of the
 eight disagree with it). Provider `deepseek-flash` on DeepSeek, run 2026-09-30.
 
+**This table predates the 2026-12-02 fixes and has not been re-run.** Since it was
+measured: evidence is gathered at investigation time (nothing more than 30 days after
+the alert), virtual-asset red flags are retrieved only for crypto cases, over-length
+drafts are flagged by the verifier instead of crashing the case, and `make eval` now
+runs 11 fixtures (three added true negatives) 3 times each, reporting accuracy as a
+range plus false positives on true negatives. The numbers below are from the old
+pipeline on the old 8 fixtures; re-running needs `data/HI-Small_Trans.csv`.
+
 | Metric | Target | Result |
 |---|---|---|
 | Typology accuracy | report | **4/8 (50%)** |
@@ -79,7 +87,8 @@ states. Three things that are true of these citations and belong with the count:
 - **Rapid movement leans on a virtual-asset document.** Its closest match is FATF's
   *Virtual Assets* indicator for "multiple high-value transactions in short
   succession", cited in all three rapid-movement narratives for fiat transfers. The
-  wording fits; the document's scope does not.
+  wording fits; the document's scope does not. *(Fixed since: that document is now
+  retrieved only for cases with a Bitcoin leg.)*
 - **Most cites go to one FinCEN chunk.** 6 of 11 cite the same list of common
   patterns in FinCEN's SAR narrative guidance (layering across multiple accounts,
   unusual mixed deposits, bursts of activity in a short period). It is a genuine
@@ -412,7 +421,7 @@ api/
   worker.py       arq worker that runs the graph
 rag/ingest.py     red-flag corpus -> pgvector, local embeddings
 ui/               React: queue, case, subgraph, approve/reject
-eval/             8 labelled fixtures, make eval
+eval/             11 labelled fixtures, make eval
 infra/
   persistent/     VPC, ECR, S3, IAM, budget -- applied once
   ephemeral/      ECS, ALB, RDS -- apply/destroy per demo
