@@ -512,6 +512,26 @@ Things learned by building it that were not knowable from the plan.
 
 ### Week 8 — buffer
 
+#### The evidence bundle is investigation time (2026-12-02)
+
+Week 6 left the bundle with two rules: `txn:` facts prior-only, `gnn:` facts
+reaching past the alert through the graph's bidirectional edges. Chose option 2.
+Node 1 now takes both accounts' history up to `INVESTIGATION_WINDOW` (30 days, the
+SAR filing deadline) after the alert, nearest in time first, the alerted
+transaction still excluded by id.
+
+Why this one: the product is a batch-scored queue an analyst works days later,
+and that analyst sees the whole account. The fixtures are labelled that way —
+4987170's smurfing is defined by a dispersal after the deposit that alerts — and
+option 1's retrain buys defensibility for real-time detection, which nothing here
+claims. The cost is moved, not removed: the GNN's scores, and so §4's numbers,
+use up to 3 later transactions per account. The README now says so beside them.
+
+Bundles on the 11 fixtures: 4987170 27 -> 62 and 5077931 19 -> 41 transactions;
+the rest move by 0-5. 5077931 is back at the size that tripped the 300-char
+sentence cap in week 6. **Unmeasured** — the HI-Small CSV and graph cache are not
+on the dev box, so the eval has not run under the new window.
+
 #### Narratives never cited guidance, for three reasons stacked (2026-09-24)
 
 0 citations to guidance across 16 drafted narratives. Week 4 blamed the corpus, and
@@ -741,6 +761,8 @@ A change to the bundle is a change to the contract every downstream node reads,
 and it deserves the same scrutiny as the change it rode in with.
 
 #### Detection time or investigation time: the bundle now answers this, and the answer was never argued for (2026-09-16)
+
+*Resolved 2026-12-02 as option 2, investigation time — see week 8.*
 
 Node 1 ordered account history by `abs(ts - alert_ts)`, nearest first. That takes
 the closest transactions in *either* direction, so the evidence bundle contained

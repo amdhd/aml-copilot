@@ -5,6 +5,8 @@ does not resolve to a key in this bundle -- that is what makes the citation
 verifier in week 5 possible.
 """
 
+from datetime import timedelta
+
 import numpy as np
 import psycopg
 import torch
@@ -17,6 +19,7 @@ from db import DSN
 
 CSV = "data/HI-Small_Trans.csv"
 HISTORY_LIMIT = 100
+INVESTIGATION_WINDOW = timedelta(days=30)
 _cache: dict = {}
 
 
@@ -80,23 +83,27 @@ def gather_context(state: dict) -> dict:
             "gnn_risk_score": round(float(risk), 4), "split": split,
         }
 
-        # History is prior transactions, most recent first. Ordering by absolute
-        # time distance would pull in transactions after the alert too, letting
-        # the bundle cite transfers that had not yet occurred.
+        # The bundle is what an analyst sees opening the case: the account's
+        # history on both sides of the alert, up to INVESTIGATION_WINDOW after
+        # it -- the SAR filing deadline, which exists so later activity can be
+        # reviewed. Detection time (prior-only) was tried and dropped: the
+        # fixtures are labelled on the whole pattern, smurfing's dispersal comes
+        # after the deposit that alerts, and the gnn: facts already reach past
+        # the alert through the graph's edges, so prior-only applied to txn:
+        # facts alone was two rules in one bundle.
         #
-        # The bound is inclusive: a transfer in the same minute is simultaneous,
-        # not future, and several typologies turn on exactly that pairing -- a
-        # same-account conversion leg booked alongside its outbound. The alerted
-        # transaction is excluded by id instead, since it is already in the
-        # bundle as the alert fact. Ties break on txn_id so a LIMIT that cuts
-        # through one timestamp is reproducible.
+        # Nearest in time first, so the LIMIT keeps the transactions around the
+        # alert. The alerted transaction is excluded by id, since it is already
+        # in the bundle as the alert fact. Ties break on txn_id so a LIMIT that
+        # cuts through one timestamp is reproducible.
         history = conn.execute(
             "SELECT txn_id, ts, src_account, dst_account, amount, currency, "
             "payment_format FROM transactions "
             "WHERE (src_account IN (%s, %s) OR dst_account IN (%s, %s)) "
             "AND ts <= %s AND txn_id <> %s "
-            "ORDER BY ts DESC, txn_id DESC LIMIT %s",
-            (src, dst, src, dst, ts, txn_id, HISTORY_LIMIT)).fetchall()
+            "ORDER BY abs(extract(epoch FROM ts - %s)), txn_id LIMIT %s",
+            (src, dst, src, dst, ts + INVESTIGATION_WINDOW, txn_id, ts,
+             HISTORY_LIMIT)).fetchall()
 
     for h in history:
         # History now spans both endpoints, so direction has to be relative to

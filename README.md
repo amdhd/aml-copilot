@@ -334,6 +334,17 @@ payment — a lump arrives and is chopped into pieces pushed out hours later. It
 `O(n)` in edges rather than exploding quadratically on hub accounts. 5.08M nodes,
 52.0M edges.
 
+**The scores see a little of the future.** "Either direction" means a transaction's
+neighbours include up to 3 later transactions on each of its accounts, so its risk
+score uses activity that had not happened when it was made. That is the right shape
+for a queue scored in overnight batch and worked days later, and it is how the
+results above were measured. It is not a real-time detection number: a system that
+must flag a payment as it happens would need past-only edges and a retrain.
+
+The agent's evidence follows the same rule. Node 1 gathers both accounts' history on
+both sides of the alert, up to 30 days after it (the SAR filing deadline) — what an
+analyst opening the case would see.
+
 A same-account transfer touches one account, not two, and enters the timeline once.
 Getting this wrong was a real bug — see [Known issues](#known-issues).
 
