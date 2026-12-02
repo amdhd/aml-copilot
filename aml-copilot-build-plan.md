@@ -329,7 +329,7 @@ half price. Do not hardcode cost figures in the README; report measured token us
 | ~~5~~ **DONE** | Verifier + human gate + evals | ✅ Citation validity 100% (49/49), 0 hallucinated entities; run pauses at the gate and resumes. 2026-09-04 |
 | ~~6~~ **DONE** | UI | ✅ Queue, case with citations on hover, subgraph, approve/reject. 2026-09-22 |
 | ~~7~~ **DONE** | Terraform + deploy | ✅ Case run end to end through the ALB on Fargate, then destroyed clean. 2026-09-23 |
-| 8 ← **now** | Buffer | README ✅, demo script ✅, before/after ✅ protocol — analyst timing not yet recorded |
+| ~~8~~ **DONE** | Buffer | ✅ README, demo script, before/after protocol. Analyst timing dropped from scope, never run. 2026-12-02 |
 
 Week 8 is buffer, not scope. Something in weeks 1–7 will overrun.
 
@@ -366,7 +366,7 @@ aml-copilot/
 
 ---
 
-## 12. Status — Weeks 1–7 complete, week 8 nearly (2026-09-24)
+## 12. Status — Weeks 1–8 complete (2026-12-02)
 
 Built, 384 lines across five files. Nothing downstream scaffolded.
 
@@ -495,11 +495,12 @@ Appendix F/G) and the rule that guidance is cited beside case evidence, never
 alone; `make push` / `demo-up` / `demo-down`; `docs/demo-script.md`;
 `docs/analyst-time.md`.
 
-### Next task — record analyst time, then stop
+### Done — analyst timing dropped
 
-Run `docs/analyst-time.md` and put the numbers in the README with its caveats.
-Nothing else is in scope: the list of what would come next is in the demo
-script's "What would you do next?", and none of it is week 8.
+The build is complete. The before/after timing in `docs/analyst-time.md` was
+dropped from scope and never run, so there is no analyst-time number; the
+protocol stays in the repo for anyone who wants to run it. What would come next
+is in the demo script's "What would you do next?", and none of it is week 8.
 
 ---
 
