@@ -512,6 +512,15 @@ Things learned by building it that were not knowable from the plan.
 
 ### Week 8 — buffer
 
+#### Virtual-asset red flags are scoped to crypto cases (2026-12-02)
+
+Measured before changing: a fiat Wire case retrieved FATF's virtual-asset
+indicators in 2 of 4 guidance slots for `rapid_movement` and 1 of 4 for
+`layering`. Node 3 now excludes that document unless some fact in the bundle is
+in Bitcoin (5 of 57,019 alerts). TBML indicators needed nothing: they reach the
+top 4 only for `trade_based`. Similarity found wording that fit; scope is a rule,
+so it is a `WHERE`, not a prompt.
+
 #### The evidence bundle is investigation time (2026-12-02)
 
 Week 6 left the bundle with two rules: `txn:` facts prior-only, `gnn:` facts
