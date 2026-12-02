@@ -34,6 +34,9 @@ AMOUNT = re.compile(r"(?<![\w.])(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+)(?![\w-
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 CASE_FACTS = {"alert", "transaction"}
 MAX_ATTEMPTS = 2
+# One claim per sentence, and a narrative an analyst reads in a minute.
+MAX_SENTENCE_CHARS = 300
+MAX_SENTENCES = 8
 
 
 def _stated_by(facts: list[dict]) -> tuple[set, list, set]:
@@ -83,7 +86,11 @@ def verify_citations(state: dict) -> dict:
 
     unresolved, hallucinated, guidance_only = [], [], []
     no_case_fact, unsupported = [], []
+    too_long = ([{"sentences": len(state["narrative"])}]
+                if len(state["narrative"]) > MAX_SENTENCES else [])
     for index, sentence in enumerate(state["narrative"]):
+        if len(sentence["text"]) > MAX_SENTENCE_CHARS:
+            too_long.append({"sentence": index, "chars": len(sentence["text"])})
         for evidence_id in sentence["evidence_ids"]:
             if evidence_id not in evidence:
                 unresolved.append({"sentence": index, "evidence_id": evidence_id})
@@ -110,13 +117,14 @@ def verify_citations(state: dict) -> dict:
 
     attempts = state.get("draft_attempts", 1)
     passed = not (unresolved or hallucinated or guidance_only
-                  or no_case_fact or unsupported)
+                  or no_case_fact or unsupported or too_long)
     return {
         "citation_failures": unresolved,
         "hallucinated_entities": hallucinated,
         "guidance_only": guidance_only,
         "no_case_fact": no_case_fact,
         "unsupported": unsupported,
+        "too_long": too_long,
         "verified": passed,
         # One retry, then escalate flagged. Never silently ship an unverified draft.
         "escalated": not passed and attempts >= MAX_ATTEMPTS,

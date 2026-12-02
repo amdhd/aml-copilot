@@ -15,6 +15,12 @@ class CaseState(TypedDict, total=False):
     draft_attempts: int     # node 4 runs at most twice
     citation_failures: list # evidence_ids that do not resolve
     hallucinated_entities: list
+    # LangGraph drops any key a node returns that is not declared here, so
+    # these four never reached the case record or the eval until declared.
+    guidance_only: list
+    no_case_fact: list
+    unsupported: list
+    too_long: list          # sentences over 300 chars, or more than 8
     verified: bool
     escalated: bool         # failed verification twice
     decision: str           # human_review outcome

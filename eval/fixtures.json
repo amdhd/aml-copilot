@@ -38,5 +38,20 @@
     "alert_id": 4385373,
     "typology": "none",
     "why": "Two identical 9,567.48 Ruble payments between the same pair of accounts a week apart. A recurring payment, not structuring: the amounts are ~100 USD and nowhere near any reporting threshold, and the account shows no laundering activity."
+  },
+  {
+    "alert_id": 4792291,
+    "typology": "none",
+    "why": "152,567.99 Yen same-account transfer in 11838-80C4205F0 booked in the same minute as a 1,447.51 USD cheque to 118453-81217BE20 -- the identical pair ran a week earlier (1570904/1570905), with two similar pairs that day. A recurring convert-and-pay to one payee for ~1,000 USD, no inbound sum being dispersed. The benign shape of 5077772's pattern."
+  },
+  {
+    "alert_id": 4354059,
+    "typology": "none",
+    "why": "1,628.97 Saudi Riyal cash deposit from 348865-8123E88F0, identical to one a week earlier (1456631). The account otherwise holds one reinvestment and two ordinary ACH outflows. A recurring payment of ~430 USD."
+  },
+  {
+    "alert_id": 4668677,
+    "typology": "none",
+    "why": "1,713.73 Saudi Riyal credit card payment from 348290-811A6B060, identical to one a week earlier (1680193), with two ACH outflows between. A recurring payment of ~460 USD, nothing accumulated or passed through."
   }
 ]

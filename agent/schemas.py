@@ -24,11 +24,15 @@ class TypologyVerdict(BaseModel):
 class NarrativeSentence(BaseModel):
     """One sentence of the SAR narrative and the evidence it rests on. Sentence
     level, not document level: the verifier resolves each id independently, so a
-    single unsupported claim cannot hide inside a well-sourced paragraph."""
+    single unsupported claim cannot hide inside a well-sourced paragraph.
 
-    text: str = Field(max_length=300)
+    Length limits are checked by the verifier, not here. A schema failure
+    crashes the case after one retry and the analyst gets nothing; a verifier
+    failure redrafts once and then reaches the analyst flagged."""
+
+    text: str
     evidence_ids: list[str] = Field(min_length=1)
 
 
 class Narrative(BaseModel):
-    sentences: list[NarrativeSentence] = Field(min_length=2, max_length=8)
+    sentences: list[NarrativeSentence] = Field(min_length=2)
