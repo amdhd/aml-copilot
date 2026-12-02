@@ -33,43 +33,63 @@ neighbourhood the model attended to:
 
 ## Agent eval results
 
-`make eval` — 8 fixtures, labelled by inspecting each account's transaction pattern
-rather than by copying the dataset's per-transaction `Is Laundering` column (two of the
-eight disagree with it). Provider `deepseek-flash` on DeepSeek, run 2026-09-30.
-
-**This table predates the 2026-12-02 fixes and has not been re-run.** Since it was
-measured: evidence is gathered at investigation time (nothing more than 30 days after
-the alert), virtual-asset red flags are retrieved only for crypto cases, over-length
-drafts are flagged by the verifier instead of crashing the case, and `make eval` now
-runs 11 fixtures (three added true negatives) 3 times each, reporting accuracy as a
-range plus false positives on true negatives. The numbers below are from the old
-pipeline on the old 8 fixtures; re-running needs `data/HI-Small_Trans.csv`.
+`make eval` — 11 fixtures, each run 3 times, labelled by inspecting each account's
+transaction pattern rather than by copying the dataset's per-transaction `Is Laundering`
+column. Four are true negatives, labelled `none`. Provider `deepseek-flash` on DeepSeek,
+run 2026-12-02, after evidence moved to investigation time and virtual-asset red flags
+were scoped to crypto cases.
 
 | Metric | Target | Result |
 |---|---|---|
-| Typology accuracy | report | **4/8 (50%)** |
-| Citation validity | **100%** | **100.0% (155/155)** |
+| Typology accuracy | report | **5–6 of 11** per run (mean 48%) |
+| False positives on true negatives | report | **5 of 12** runs |
+| Citation validity | **100%** | **100.0% (288/288)** |
 | Hallucinated entities | **0** | **0** |
-| Narratives citing a red flag | report | **7/7** (11 cites) |
+| Narratives citing a red flag | report | **21/21** (28 cites) |
 | Guidance-only sentences | **0** | **0** |
 | Model-only sentences | **0** | **0** |
-| Unsupported accounts, amounts, dates | **0** | **0** (of 182 checked) |
+| Unsupported accounts, amounts, dates | **0** | **0** |
+| Over-length sentences or drafts | **0** | **0** |
 | Escalated after retry | report | 0 |
 | Provider errors | report | **0** |
-| p50 / p95 latency | report | 53.1s / 62.4s |
-| Tokens per case | report | 7,609 in, 3,911 out |
-| Prompt cache hit rate | report | 77.0% |
+| p50 / p95 latency | report | 35.6s / 57.1s |
+| Tokens per case | report | 6,421 in, 3,864 out |
+| Prompt cache hit rate | report | 50.7% |
 
-**Read these two numbers together.** Deterministic verification works: across 155
-citations in 7 narratives, every `evidence_id` in every drafted sentence resolved to a
-fact the pipeline actually assembled, and every account, amount and date a sentence
-named — 78, 43 and 61 of them across 56 sentences — appears in a fact that same
-sentence cites. No draft needed its retry. But the same run classified the typology
-correctly only four times in eight. **A perfectly cited narrative about the wrong
-typology is a perfectly cited wrong answer.** The verifier proves the narrative rests
-on real evidence; it proves nothing about whether the conclusion is right.
+| alert | expected | right | answers |
+|---|---|---|---|
+| 5077604 | rapid_movement | 3/3 | rapid_movement x3 |
+| 5077725 | rapid_movement | 2/3 | rapid_movement x2, layering x1 |
+| 5077723 | layering | 0/3 | rapid_movement x3 |
+| 4987170 | smurfing | 0/3 | layering x3 |
+| 5077931 | layering | 3/3 | layering x3 |
+| 5077454 | layering | 1/3 | none x2, layering x1 |
+| 5077772 | layering | 0/3 | none x3 |
+| 4385373 | none | 1/3 | rapid_movement x1, layering x1, none x1 |
+| 4792291 | none | 3/3 | none x3 |
+| 4354059 | none | 2/3 | none x2, rapid_movement x1 |
+| 4668677 | none | 1/3 | none x1, layering x1, rapid_movement x1 |
+
+**Read the verifier and the classifier separately.** Deterministic verification held
+across all 33 cases: 288 citations in 21 narratives, every `evidence_id` resolved, and
+no sentence named an account, amount or date its own citations do not carry. No draft
+needed its retry, and none ran over length. But the typology was right only 5 or 6 times
+in 11, and **5 of the 12 true-negative runs drafted a full, perfectly cited SAR narrative
+for activity that is not suspicious.** A perfectly cited narrative about the wrong
+typology is a perfectly cited wrong answer; the verifier proves the narrative rests on
+real evidence and nothing about whether the conclusion is right.
+
+Three runs per fixture separate stable answers from coin flips. Four fixtures are
+stable and right: 5077604, 5077931 and 4792291 every time, 5077725 two of three. Three are
+consistently wrong the same way — 5077723 always `rapid_movement`, 4987170 always
+`layering`, 5077772 always `none` — which is a classification problem, not sampling noise.
+The rest flip, and three of those four are true negatives: `none` is the least stable
+answer the model gives.
 
 ### Red flags, cited beside the evidence
+
+*From the 2026-09-30 run (8 fixtures, one pass); the counts below were not re-read
+for the 2026-12-02 run.*
 
 Narratives now cite the regulatory red flag a pattern matches — FATF, FFIEC Appendix
 F/G, or FinCEN — alongside the transactions that show it. Before this run they cited
@@ -97,22 +117,24 @@ states. Three things that are true of these citations and belong with the count:
 The cache hit rate is the one design decision that measured cleanly: §5 builds every
 prompt `[system][case data]` with no interleaving, and the stable prefix hits. It moves
 run to run with how much evidence each case carries — 58.0%, 74.2% and 75.8% on earlier
-runs, 77.0% here — so treat it as a working mechanism rather than a fixed figure.
+runs, 77.0% on 2026-09-30 and 50.7% on 2026-12-02, where 12 of 33 cases classified
+`none` and never reached the drafting prompt — so treat it as a working mechanism rather
+than a fixed figure.
 
 Caveats that belong with the table:
 
-- **The typology number is not reproducible to ±1.** The provider is not deterministic
-  at `temperature=0` — one fixture returned three different typologies across three
-  samples of identical input, and between runs fixtures swap one wrong answer for
-  another without any change in their evidence. 4/8 is a single draw, not a
-  measurement. Quote it with a range across runs or not at all.
-- **Confidence is not calibrated.** On the previous run it was inverted — every answer
-  above 0.65 was wrong. On this one it is inverted again: the most confident answer
+- **The typology number is a range, not a figure.** The provider is not deterministic
+  at `temperature=0`; two fixtures above returned three different answers across three
+  runs of identical input. That is why the eval runs every fixture three times and
+  reports 5–6 of 11, never a single number.
+- **Confidence is not calibrated** (measured on earlier runs). On one run it was
+  inverted — every answer above 0.65 was wrong. On 2026-09-30 it was inverted again: the most confident answer
   (0.89) is wrong, and every right answer scores between 0.50 and 0.68. Its ordering
   does not hold from one run to the next.
   Confidence cannot be used for triage, and the UI labels it as such.
-- **One fixture produced no narrative,** by classifying `none` and short-circuiting
-  before drafting. 155/155 covers the seven cases that drafted.
+- **Cases classified `none` produce no narrative,** short-circuiting before drafting.
+  288/288 covers the 21 of 33 cases that drafted (five of them on true negatives, the
+  false positives above).
 - **Latency is the reasoning model, not throttling.** `deepseek-flash` spends thousands
   of tokens on chain-of-thought per call, which is why output tokens exceed an earlier
   Groq run several times over.
