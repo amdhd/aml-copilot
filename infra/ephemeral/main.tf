@@ -116,6 +116,8 @@ resource "aws_lb" "main" {
   load_balancer_type = "application"
   subnets            = local.p.public_subnet_ids
   security_groups    = [local.p.alb_sg_id]
+
+  drop_invalid_header_fields = true
 }
 
 resource "aws_lb_target_group" "api" {
